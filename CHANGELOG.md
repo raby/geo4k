@@ -1,0 +1,17 @@
+# Changelog
+
+All notable changes to geo4k are recorded here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project aims to follow
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+### Added
+
+- Geometry types: `Point` (planar), `BoundingBox` (extent, `contains`, `intersects`), and `Polygon`
+  (an implicitly-closed ring).
+- Point-in-polygon via ray casting (even-odd rule) with a bounding-box fast-reject and a deterministic
+  half-open edge rule, so a point on an edge shared by two tiled zones belongs to exactly one.
+- Kotlin Multiplatform scaffold (JVM + JS) and Maven Central publishing configuration.
+
+[Unreleased]: https://github.com/raby/geo4k/commits/main
