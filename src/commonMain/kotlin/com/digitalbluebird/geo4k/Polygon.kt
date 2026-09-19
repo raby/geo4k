@@ -1,5 +1,7 @@
 package com.digitalbluebird.geo4k
 
+import kotlin.math.abs
+
 /**
  * A simple polygon: an ordered ring of [vertices]. The ring is **implicitly closed** — the last vertex
  * connects back to the first — so do not repeat the first point at the end. At least three vertices are
@@ -41,5 +43,39 @@ public data class Polygon(public val vertices: List<Point>) {
             j = i
         }
         return inside
+    }
+
+    /** The polygon's area by the shoelace formula (always non-negative; planar, units squared). */
+    public fun area(): Double {
+        var sum = 0.0
+        val n = vertices.size
+        for (i in 0 until n) {
+            val a = vertices[i]
+            val b = vertices[(i + 1) % n]
+            sum += a.x * b.y - b.x * a.y
+        }
+        return abs(sum) / 2.0
+    }
+
+    /**
+     * The polygon's area-weighted centroid (planar). A degenerate, zero-area ring falls back to its
+     * first vertex.
+     */
+    public fun centroid(): Point {
+        var twiceSignedArea = 0.0
+        var cx = 0.0
+        var cy = 0.0
+        val n = vertices.size
+        for (i in 0 until n) {
+            val a = vertices[i]
+            val b = vertices[(i + 1) % n]
+            val cross = a.x * b.y - b.x * a.y
+            twiceSignedArea += cross
+            cx += (a.x + b.x) * cross
+            cy += (a.y + b.y) * cross
+        }
+        if (twiceSignedArea == 0.0) return vertices.first()
+        val factor = 1.0 / (3.0 * twiceSignedArea)
+        return Point(cx * factor, cy * factor)
     }
 }

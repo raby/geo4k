@@ -5,9 +5,9 @@
 Answer "**which of these zones contains this point?**" fast, over many polygons — without pulling in a
 whole GIS stack. The "I just need geofencing, not GeoTools" case.
 
-> **Status: early / work in progress.** Geometry types (`Point`, `Polygon`, `BoundingBox`) and
-> ray-casting point-in-polygon are in, with tests. A spatial index, a JMH benchmark, and a live browser
-> demo are next. Not yet published to Maven Central.
+> **Status: early / work in progress.** Geometry types, ray-casting point-in-polygon, a `Geofence`
+> spatial index (`containing(point)`), and supporting geometry (area, centroid, haversine) are in, with
+> tests. A JMH benchmark and a live browser demo are next. Not yet published to Maven Central.
 
 ## Why
 
@@ -24,7 +24,16 @@ val zone = Polygon(listOf(Point(0.0, 0.0), Point(4.0, 0.0), Point(4.0, 4.0), Poi
 val inside: Boolean = Point(2.0, 2.0) in zone   // true
 ```
 
-A `Geofence` index over many zones — `fence.containing(point)` — lands in the next slice.
+Index many zones and ask which contain a point — the spatial grid prunes to a handful of candidates
+before the exact test, so it stays fast as the zone count grows:
+
+```kotlin
+val fence = Geofence.of(
+    Zone("congestion", Polygon(/* … */)),
+    Zone("ulez", Polygon(/* … */)),
+)
+val here: List<Zone> = fence.containing(Point(-0.12, 51.51))   // [congestion, ulez]
+```
 
 ## Planar by design
 

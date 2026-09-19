@@ -12,6 +12,11 @@ All notable changes to geo4k are recorded here. The format follows
   (an implicitly-closed ring).
 - Point-in-polygon via ray casting (even-odd rule) with a bounding-box fast-reject and a deterministic
   half-open edge rule, so a point on an edge shared by two tiled zones belongs to exactly one.
+- `Geofence` — a uniform-grid spatial index over many `Zone`s (`id` + polygon) that answers
+  `containing(point)` (which zones contain a point) by pruning to a grid cell before the exact
+  point-in-polygon test; a property test checks it always agrees with a full scan.
+- Supporting geometry: `BoundingBox.union`, `Polygon.area()` / `centroid()` (shoelace), and
+  `haversineMetres` (great-circle distance in metres).
 - Kotlin Multiplatform scaffold (JVM + JS) and Maven Central publishing configuration.
 
 [Unreleased]: https://github.com/raby/geo4k/commits/main

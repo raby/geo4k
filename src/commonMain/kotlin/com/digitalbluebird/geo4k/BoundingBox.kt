@@ -19,6 +19,14 @@ public data class BoundingBox(
     public fun intersects(other: BoundingBox): Boolean =
         minX <= other.maxX && maxX >= other.minX && minY <= other.maxY && maxY >= other.minY
 
+    /** The smallest box containing both this box and [other]. */
+    public fun union(other: BoundingBox): BoundingBox = BoundingBox(
+        minOf(minX, other.minX),
+        minOf(minY, other.minY),
+        maxOf(maxX, other.maxX),
+        maxOf(maxY, other.maxY),
+    )
+
     public companion object {
         /** The smallest box containing every point in [points]. Requires at least one point. */
         public fun of(points: Collection<Point>): BoundingBox {
