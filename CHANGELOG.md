@@ -21,5 +21,7 @@ All notable changes to geo4k are recorded here. The format follows
   scan as the zone count grows — the index is ~30x faster at 100 zones and ~220x at 10,000.
 - Kotlin Multiplatform scaffold (JVM + JS) and Maven Central publishing configuration.
 - GitHub Actions CI (build + test on every push).
+- `@JsExport` browser bundle (`jsBrowserProductionWebpack`, ~20KB) exposing `containing` / `contains` /
+  `polygonInfo` for the live demo — the same library, compiled to JS.
 
 [Unreleased]: https://github.com/raby/geo4k/commits/main

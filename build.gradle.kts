@@ -55,6 +55,7 @@ kotlin {
     js {
         moduleName = "geo4k"
         browser()
+        binaries.executable() // webpack a browser bundle exposing the @JsExport playground API
     }
 
     sourceSets {
