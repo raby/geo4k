@@ -1,5 +1,7 @@
 rootProject.name = "geo4k"
 
+include(":benchmark")
+
 pluginManagement {
     repositories {
         gradlePluginPortal()

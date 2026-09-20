@@ -6,8 +6,8 @@ Answer "**which of these zones contains this point?**" fast, over many polygons 
 whole GIS stack. The "I just need geofencing, not GeoTools" case.
 
 > **Status: early / work in progress.** Geometry types, ray-casting point-in-polygon, a `Geofence`
-> spatial index (`containing(point)`), and supporting geometry (area, centroid, haversine) are in, with
-> tests. A JMH benchmark and a live browser demo are next. Not yet published to Maven Central.
+> spatial index (`containing(point)`), supporting geometry (area, centroid, haversine), and a JMH
+> benchmark are in, with tests. A live browser demo is next. Not yet published to Maven Central.
 
 ## Why
 
@@ -42,6 +42,22 @@ lines, not geodesics, and there is no projection / CRS handling. That is accurat
 geofencing — the target case — and is exactly what keeps the library small and dependency-free. If you
 need geodesic edges, datums or reprojection you need a real GIS stack, and that is the line geo4k does
 not cross.
+
+## Benchmark
+
+`./gradlew :benchmark:jmh` runs the [JMH](https://github.com/openjdk/jmh) benchmark: the `Geofence`
+index versus a naive scan of every zone, for the same "which zones contain this point?" query, as the
+zone count grows.
+
+| zones | indexed | naive scan | speed-up |
+| ---: | ---: | ---: | ---: |
+| 100 | ~8 ns | ~250 ns | ~30× |
+| 1,000 | ~97 ns | ~4,550 ns | ~47× |
+| 10,000 | ~530 ns | ~118,000 ns | **~220×** |
+
+The naive scan grows linearly with the zone count; the indexed query stays far flatter (grid pruning),
+so the gap widens as zones grow. (JMH average time, 2 forks × 5 iterations; machine-dependent — run it
+yourself.)
 
 ## Building
 
