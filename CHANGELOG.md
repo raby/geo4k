@@ -6,6 +6,8 @@ All notable changes to geo4k are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-09-20
+
 ### Added
 
 - Geometry types: `Point` (planar), `BoundingBox` (extent, `contains`, `intersects`), and `Polygon`
@@ -24,4 +26,5 @@ All notable changes to geo4k are recorded here. The format follows
 - `@JsExport` browser bundle (`jsBrowserProductionWebpack`, ~20KB) exposing `containing` / `contains` /
   `polygonInfo` for the live demo — the same library, compiled to JS.
 
-[Unreleased]: https://github.com/raby/geo4k/commits/main
+[Unreleased]: https://github.com/raby/geo4k/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/raby/geo4k/releases/tag/v0.1.0
