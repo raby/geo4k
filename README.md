@@ -1,13 +1,16 @@
 # geo4k
 
+[![CI](https://github.com/raby/geo4k/actions/workflows/ci.yml/badge.svg)](https://github.com/raby/geo4k/actions/workflows/ci.yml) [![Maven Central](https://img.shields.io/maven-central/v/com.digitalbluebird/geo4k)](https://central.sonatype.com/artifact/com.digitalbluebird/geo4k)
+
 **Lightweight geofencing and point-in-polygon** for the JVM and the browser, written in Kotlin.
 
 Answer "**which of these zones contains this point?**" fast, over many polygons — without pulling in a
 whole GIS stack. The "I just need geofencing, not GeoTools" case.
 
-> **Status: early / work in progress.** Geometry types, ray-casting point-in-polygon, a `Geofence`
-> spatial index (`containing(point)`), supporting geometry (area, centroid, haversine), and a JMH
-> benchmark are in, with tests. A live browser demo is next. Not yet published to Maven Central.
+> **Status: 0.1.0 on Maven Central; `main` is 0.2.0-SNAPSHOT.** Geometry types, ray-casting
+> point-in-polygon, a `Geofence` spatial index (`containing(point)`), supporting geometry (area,
+> centroid, haversine) and a JMH benchmark, with tests. A live demo runs the library compiled to JS at
+> [digitalbluebird.com/work/geo4k](https://digitalbluebird.com/work/geo4k). See [CHANGELOG.md](CHANGELOG.md).
 
 ## Why
 
