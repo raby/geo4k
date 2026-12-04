@@ -7,8 +7,8 @@
 Answer "**which of these zones contains this point?**" fast, over many polygons — without pulling in a
 whole GIS stack. The "I just need geofencing, not GeoTools" case.
 
-> **Status: 0.1.0 on Maven Central; `main` is 0.2.0-SNAPSHOT.** Geometry types, ray-casting
-> point-in-polygon, a `Geofence` spatial index (`containing(point)`), supporting geometry (area,
+> **Status: 0.2.0 on Maven Central.** Geometry types, ray-casting point-in-polygon (polygons with
+> holes since 0.2.0), a `Geofence` spatial index (`containing(point)`), supporting geometry (area,
 > centroid, haversine) and a JMH benchmark, with tests. A live demo runs the library compiled to JS at
 > [digitalbluebird.com/work/geo4k](https://digitalbluebird.com/work/geo4k). See [CHANGELOG.md](CHANGELOG.md).
 
@@ -26,6 +26,21 @@ val zone = Polygon(listOf(Point(0.0, 0.0), Point(4.0, 0.0), Point(4.0, 4.0), Poi
 
 val inside: Boolean = Point(2.0, 2.0) in zone   // true
 ```
+
+A polygon can have holes, each its own ring inside the outer one: a park with a lake, a zone with an
+exempt area. A point in a hole is outside the polygon, and area and centroid account for the holes:
+
+```kotlin
+val park = Polygon(
+    vertices = listOf(Point(0.0, 0.0), Point(6.0, 0.0), Point(6.0, 6.0), Point(0.0, 6.0)),
+    holes = listOf(listOf(Point(2.0, 2.0), Point(4.0, 2.0), Point(4.0, 4.0), Point(2.0, 4.0))),
+)
+Point(3.0, 3.0) in park   // false: in the lake
+park.area()               // 32.0
+```
+
+The tiling guarantee covers holes too: a point on an edge shared by a polygon and a zone that fills one
+of its holes belongs to exactly one of them.
 
 Index many zones and ask which contain a point — the spatial grid prunes to a handful of candidates
 before the exact test, so it stays fast as the zone count grows:
