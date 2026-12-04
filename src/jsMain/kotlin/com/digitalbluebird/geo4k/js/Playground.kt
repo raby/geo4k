@@ -19,7 +19,8 @@ import com.digitalbluebird.geo4k.Zone
 
 /**
  * Which zones contain the point (`x`, `y`)? [zonesJson] is a JSON array of zones, each shaped
- * `{"id": "...", "vertices": [[x, y], [x, y], ...]}`. Zones with fewer than three vertices are ignored.
+ * `{"id": "...", "vertices": [[x, y], [x, y], ...]}`, optionally with `"holes": [[[x, y], ...], ...]`.
+ * Zones with fewer than three vertices are ignored, as are holes with fewer than three.
  * Returns a JSON array of the ids whose polygon contains the point, e.g. `["congestion","ulez"]`.
  */
 @JsExport
@@ -53,7 +54,16 @@ private fun polygonOrNull(vertices: List<Point>): Polygon? =
 
 private fun parseZones(json: String): List<Zone> =
     JSON.parse<Array<dynamic>>(json).mapNotNull { z ->
-        polygonOrNull(pointsFrom(z.vertices))?.let { Zone(z.id.unsafeCast<String>(), it) }
+        val vertices = pointsFrom(z.vertices)
+        if (vertices.size < 3) return@mapNotNull null
+        val rawHoles: dynamic = z.holes
+        // `== null` on a dynamic is JavaScript's loose equality, so it also catches a missing field.
+        val holes: List<List<Point>> = if (rawHoles == null) {
+            emptyList()
+        } else {
+            rawHoles.unsafeCast<Array<dynamic>>().map { pointsFrom(it) }.filter { it.size >= 3 }
+        }
+        Zone(z.id.unsafeCast<String>(), Polygon(vertices, holes))
     }
 
 private fun parseVertices(json: String): List<Point> = pointsFrom(JSON.parse(json))

@@ -6,6 +6,26 @@ All notable changes to geo4k are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-04
+
+### Added
+
+- Polygons with holes: `Polygon(vertices, holes)`, each hole a ring of at least three vertices lying
+  inside the outer ring. A point in a hole is outside the polygon. Containment counts the edges of
+  every ring with the same half-open even-odd rule, so the tiling guarantee extends to holes: a point
+  on an edge shared by a polygon and a zone filling one of its holes belongs to exactly one of them.
+  `area()` subtracts the holes and `centroid()` is area-weighted with the holes taken away; the
+  bounding box is the outer ring's. The one-argument `Polygon(vertices)` is unchanged.
+- The JS playground's zone JSON accepts an optional `"holes": [[[x, y], ...], ...]`.
+- Tests for holes: containment, several holes, either winding, area and centroid, a geofence with a
+  zone filling a hole, and a 1,089-point grid check that every point inside a polygon-plus-filler
+  tiling belongs to exactly one of them.
+
+### Changed
+
+- `Polygon` gains a `holes` property, so its data-class `copy`, `componentN` and `equals` include
+  it. Code that constructs polygons with one argument is unaffected.
+
 ## [0.1.0] - 2026-09-20
 
 ### Added
