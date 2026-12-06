@@ -7,9 +7,9 @@
 Answer "**which of these zones contains this point?**" fast, over many polygons — without pulling in a
 whole GIS stack. The "I just need geofencing, not GeoTools" case.
 
-> **Status: 0.2.0 on Maven Central.** Geometry types, ray-casting point-in-polygon (polygons with
-> holes since 0.2.0), a `Geofence` spatial index (`containing(point)`), supporting geometry (area,
-> centroid, haversine) and a JMH benchmark, with tests. A live demo runs the library compiled to JS at
+> **Status: 0.3.0 on Maven Central.** Geometry types, ray-casting point-in-polygon (polygons with
+> holes since 0.2.0), a `Geofence` spatial index (`containing(point)`), GeoJSON import and distance to a
+> zone's edge (0.3.0), supporting geometry (area, centroid, haversine) and a JMH benchmark, with tests. A live demo runs the library compiled to JS at
 > [digitalbluebird.com/work/geo4k](https://digitalbluebird.com/work/geo4k). See [CHANGELOG.md](CHANGELOG.md).
 
 ## Why
@@ -52,6 +52,37 @@ val fence = Geofence.of(
 )
 val here: List<Zone> = fence.containing(Point(-0.12, 51.51))   // [congestion, ulez]
 ```
+
+### From GeoJSON
+
+Zones usually start life as GeoJSON (drawn on geojson.io, exported from QGIS, published by a council).
+`GeoJson.zones` reads a `FeatureCollection`, a `Feature`, or a bare `Polygon` / `MultiPolygon`, with no
+JSON library: a small parser is built in, so geo4k stays dependency-free.
+
+```kotlin
+val zones = GeoJson.zones(File("reserves.geojson").readText(), idProperty = "name")
+val fence = Geofence.of(zones)
+```
+
+A zone's id is the `idProperty` when given, else the feature's `id`, else `feature-N`. GeoJSON's repeated
+closing position is dropped, a polygon's later rings become holes, and a `MultiPolygon` becomes one zone
+per part (`id#1`, `id#2`). Points and lines are an error, since zones are areas, unless
+`ignoreOtherGeometries = true` skips them. Errors say where: the character offset of bad JSON, or the
+feature and ring that is wrong.
+
+### How far outside?
+
+```kotlin
+reserve.polygon.metresOutside(here)    // 0.0 inside, else metres to the nearest edge
+reserve.polygon.metresToBoundary(here) // from inside too: how close to leaving
+reserve.polygon.distanceToBoundary(p)  // the same in the plane, in the polygon's own units
+reserve.polygon.nearestBoundaryPoint(p)
+```
+
+Holes count as boundary, so a point in a hole is outside and measures to the hole's edge. For metres, the
+nearest edge is found in a plane scaled by the cosine of the point's latitude (so a degree east is
+shorter than a degree north, as on the ground), then measured with the haversine formula; it matches a
+dense brute-force search to within half a percent.
 
 ## Planar by design
 

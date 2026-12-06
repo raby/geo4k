@@ -6,6 +6,22 @@ All notable changes to geo4k are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-06
+
+### Added
+
+- **GeoJSON import**: `GeoJson.zones(json, idProperty, ignoreOtherGeometries)` reads a
+  `FeatureCollection`, `Feature`, or bare `Polygon` / `MultiPolygon` into `Zone`s, through a small
+  built-in RFC 8259 parser, so geo4k stays dependency-free on every target. Ids come from a chosen
+  property, the feature's `id`, or `feature-N`; closing positions are dropped, later rings become holes,
+  and a `MultiPolygon` becomes one zone per part. Non-area geometries are an error unless skipped, and
+  every error names the JSON offset or the feature and ring at fault (`GeoJsonException`).
+- **Distance to a zone's edge**: `Polygon.nearestBoundaryPoint`, `distanceToBoundary` (planar),
+  `metresToBoundary` and `metresOutside` (longitude/latitude, in metres). Holes count as boundary. The
+  metres versions find the nearest edge in a plane scaled by `cos(latitude)` and then use the haversine
+  formula; a test checks them against a dense brute-force search at 60° north, where a degree of
+  longitude is half a degree of latitude.
+
 ## [0.2.0] - 2026-12-04
 
 ### Added
@@ -46,5 +62,7 @@ All notable changes to geo4k are recorded here. The format follows
 - `@JsExport` browser bundle (`jsBrowserProductionWebpack`, ~20KB) exposing `containing` / `contains` /
   `polygonInfo` for the live demo — the same library, compiled to JS.
 
-[Unreleased]: https://github.com/raby/geo4k/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/raby/geo4k/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/raby/geo4k/compare/v0.2.0...v0.3.0
+[0.2.0]: https://github.com/raby/geo4k/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/raby/geo4k/releases/tag/v0.1.0
